@@ -7,7 +7,9 @@
 #   make serve-frontend
 
 TUNNEL_NAME ?= old-swede
-CONFIG_FILE ?= $(HOME)/.cloudflared/config.yml
+KEYS_CERTS_DIR ?= ../keys_certs
+CONFIG_FILE ?= $(KEYS_CERTS_DIR)/config.yml
+ORIGIN_CERT ?= $(KEYS_CERTS_DIR)/cert.pem
 FRONTEND_PORT ?= 5173
 FRONTEND_DIR ?= ../frontend
 
@@ -15,21 +17,21 @@ FRONTEND_DIR ?= ../frontend
 
 # List Cloudflare tunnels available to the authenticated account.
 list:
-	cloudflared tunnel list
+	cloudflared tunnel --origincert $(ORIGIN_CERT) list
 
 # Show status/details for the configured tunnel.
 info:
-	cloudflared tunnel info $(TUNNEL_NAME)
+	cloudflared tunnel --origincert $(ORIGIN_CERT) info $(TUNNEL_NAME)
 
 # Start the configured tunnel and proxy public traffic to the local services in CONFIG_FILE.
 run:
-	cloudflared tunnel --config $(CONFIG_FILE) run $(TUNNEL_NAME)
+	cloudflared tunnel --config $(CONFIG_FILE) --origincert $(ORIGIN_CERT) run $(TUNNEL_NAME)
 
-# Open Cloudflare login in a browser and refresh ~/.cloudflared/cert.pem.
+# Open Cloudflare login in a browser and write the origin cert to keys_certs/cert.pem.
 login:
-	cloudflared tunnel login
+	cloudflared tunnel --origincert $(ORIGIN_CERT) login
 
-# Serve the local frontend on the port expected by ~/.cloudflared/config.yml.
+# Serve the local frontend on the port expected by keys_certs/config.yml.
 serve-frontend:
 	python3 -m http.server $(FRONTEND_PORT) -d $(FRONTEND_DIR)
 
